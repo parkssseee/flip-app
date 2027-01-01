@@ -15,36 +15,43 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-main{max-width:720px;margin:auto;padding:14px 12px 32px}
-h1{font-weight:400;font-size:30px;margin:4px 0 12px}
+main{max-width:1280px;margin:auto;padding:8px 10px}
+h1{font-weight:400;font-size:24px;margin:0;white-space:nowrap}
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;position:relative}#bar button{padding:4px 14px}
+#panel{position:absolute;top:100%;left:0;z-index:5;width:min(600px,100%);background:var(--bg);border:3px solid var(--back);border-radius:18px;padding:10px 10px 2px;box-shadow:0 10px 30px #0004}
 button{font:inherit;color:inherit;background:var(--card);border:0;border-radius:14px;min-height:48px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid #1467c8}
 [hidden]{display:none!important}
 button[aria-pressed=true]{background:var(--on);color:#223330}
 .row{display:flex;gap:8px;margin-bottom:8px}.row button{flex:1;min-width:0;padding:6px 2px;white-space:nowrap}
-#score{text-align:center;font-size:22px;margin:10px 0;min-height:32px}
-#board{display:grid;gap:8px;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+#score{flex:1 1 200px;text-align:center;font-size:20px}
+#board{display:grid;gap:6px;justify-content:center;grid-template-columns:repeat(var(--cols),var(--w));margin-top:8px}
 .card{position:relative;aspect-ratio:3/4;perspective:700px;background:none;padding:0;min-height:0}
 .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .35s}
 .open .in{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.back{background:var(--back);color:#fff;font-size:11vw;border:4px solid #ffffff80}
-.front{background:#fff;color:#223330;transform:rotateY(180deg);font-size:min(11vw,64px);text-align:center;line-height:1.1}
-.front.word{font-size:min(6vw,34px);word-break:keep-all}
-.front small{display:block;font-size:min(3.6vw,18px)}
+.face{position:absolute;inset:0;display:grid;place-items:center;border-radius:min(14px,calc(var(--w)*.14));backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back{background:var(--back);color:#fff;font-size:calc(var(--w)*.45);border:min(4px,calc(var(--w)*.05)) solid #ffffff80}
+.front{background:#fff;color:#223330;transform:rotateY(180deg);font-size:calc(var(--w)*.55);text-align:center;line-height:1.1}
+.front.word{font-size:min(calc(var(--w)*.3),calc(var(--w)*.88/var(--len)));word-break:keep-all}
+.front small{display:block;font-size:min(calc(var(--w)*.18),calc(var(--w)*.88/var(--len)))}
 .done .front{background:#d7f5dd;box-shadow:inset 0 0 0 4px #2f9e57}
-@media(min-width:600px){.back{font-size:56px}}
 @media(prefers-reduced-motion:reduce){.in{transition:none}}
 </style></head><body><main>
+<div id="bar">
 <h1>뒤집기 놀이터</h1>
-<div class="row"><button id="install" hidden>앱설치</button></div>
+<button id="menu" aria-expanded="false" aria-controls="panel"></button>
+<button id="again">새로 섞기</button><button id="peek">3초 보기</button>
+<button id="install" hidden>앱설치</button>
+<div id="score" role="status"></div>
+<div id="panel" hidden>
 <div class="row" id="theme" role="group" aria-label="주제"></div>
 <div class="row" id="kind" role="group" aria-label="짝 방식"></div>
 <div class="row" id="size" role="group" aria-label="카드 수"></div>
 <div class="row" id="who" role="group" aria-label="인원"></div>
-<div id="score" role="status"></div>
+<div class="row"><button id="close">닫기</button></div>
+</div>
+</div>
 <div id="board"></div>
-<div class="row" style="margin-top:14px"><button id="again">새로 섞기</button><button id="peek">3초 보기</button></div>
 </main>
 <script>
 const T={
@@ -54,7 +61,7 @@ const T={
 '낱말':'☂️우산,🧢모자,👟신발,👓안경,⏰시계,📚책,✏️연필,✂️가위,🥄숟가락,🛏️침대,🚪문,🚗자동차,🚌버스,🚂기차,✈️비행기,🚀로켓,🎈풍선,🎁선물,🔑열쇠,🌙달,☀️해,☁️구름,🌈무지개,❄️눈송이,🔥불,💧물방울,⛰️산,🌊파도,🏠집,🏫학교,🏥병원,⛪교회,🚲자전거,🚢배,🚁헬리콥터,🚒소방차,🚑구급차,🚓경찰차,🚜트랙터,🚕택시,👕티셔츠,👖바지,👗원피스,🧦양말,🧤장갑,🧣목도리,👜가방,👑왕관,💍반지,🍞빵,🍚밥,🍜국수,🍕피자,🍔햄버거,🍦아이스크림,🍰케이크,🍪과자,🍬사탕,🥛우유,🥚달걀,🧀치즈,⚽축구공,🏀농구공,⚾야구공,🎸기타,🎹피아노,🥁북,🎺나팔,🎻바이올린,📱휴대전화,💻컴퓨터,📺텔레비전,📷사진기,🔨망치,🪜사다리,🧹빗자루,🛁욕조,🪥칫솔,🧼비누,🪑의자,🖍️크레용'};
 const $=i=>document.getElementById(i);
 const S={theme:'동물',kind:'글자',size:6,who:1};
-const OPT={theme:Object.keys(T).map(k=>[k,k]),kind:[['같음','같은 그림'],['글자','그림과 글자']],size:[[6,'6쌍'],[8,'8쌍'],[10,'10쌍'],[12,'12쌍']],who:[[1,'혼자'],[2,'둘이서']]};
+const OPT={theme:Object.keys(T).map(k=>[k,k]),kind:[['같음','같은 그림'],['글자','그림과 글자']],size:[[6,'6쌍'],[8,'8쌍'],[10,'10쌍'],[12,'12쌍'],[16,'16쌍'],[32,'32쌍']],who:[[1,'혼자'],[2,'둘이서']]};
 try{const v=JSON.parse(localStorage.getItem('flip'));for(const k in S)if(v&&OPT[k].some(o=>o[0]===v[k]))S[k]=v[k]}catch{}
 const mix=a=>{a=[...a];for(let n=a.length-1;n>0;n--){const r=Math.random()*(n+1)|0;[a[n],a[r]]=[a[r],a[n]]}return a};
 const seg=new Intl.Segmenter();
@@ -69,12 +76,23 @@ function start(){
   for(const k in OPT)$(k).replaceChildren(...OPT[k].map(([v,n])=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',S[k]===v);b.onclick=()=>{S[k]=v;try{localStorage.setItem('flip',JSON.stringify(S))}catch{}start()};return b}));
   const items=T[S.theme].split(',').map(s=>{const pic=seg.segment(s)[Symbol.iterator]().next().value.segment;return{pic,name:s.slice(pic.length)}});
   const cards=mix(mix(items).slice(0,S.size).flatMap(x=>[{x,word:false},{x,word:S.kind==='글자'}]));
-  $('board').style.setProperty('--cols',S.size<=6?3:4);
+  $('menu').textContent=`⚙ ${S.theme} · ${S.size}쌍`;
   $('board').replaceChildren(...cards.map(({x,word})=>{
-    const b=document.createElement('button');b.className='card';b.dataset.name=x.name;
+    const b=document.createElement('button');b.className='card';b.style.setProperty('--len',Math.max(2,...x.name.split(' ').map(s=>s.length)));b.dataset.name=x.name;
     b.innerHTML=`<span class="in"><span class="face back" aria-hidden="true">?</span><span class="face front${word?' word':''}">${word?x.name:`<span>${x.pic}<small>${S.kind==='같음'?x.name:''}</small></span>`}</span></span>`;
     flip(b,false);b.onclick=()=>pick(b,x);return b}));
-  score()}
+  fit();score()}
+// 카드가 화면 한 장에 다 들어오도록 열 수와 카드 너비를 고른다
+function fit(){
+  const el=$('board'),n=S.size*2,g=6,W=el.clientWidth,H=innerHeight-(el.getBoundingClientRect().top+scrollY)-10;
+  let best=0,cols=2;
+  for(let c=2;c<=n;c++){const r=Math.ceil(n/c),w=Math.min((W-g*(c-1))/c,(H-g*(r-1))/r*.75);if(w>best){best=w;cols=c}}
+  if(best<44){cols=Math.max(2,Math.floor((W+g)/(44+g)));best=(W-g*(cols-1))/cols;best=Math.min(best,56)}
+  el.style.setProperty('--cols',cols);el.style.setProperty('--w',Math.floor(Math.min(best,140))+'px')}
+addEventListener('resize',fit);
+document.fonts&&document.fonts.ready.then(fit);
+const panel=on=>{$('panel').hidden=!on;$('menu').setAttribute('aria-expanded',on)};
+$('menu').onclick=()=>panel($('panel').hidden);$('close').onclick=()=>panel(false);
 function pick(b,x){
   if(busy||b.classList.contains('open'))return;flip(b,true);
   if(!first){first={b,x};return}
@@ -89,7 +107,7 @@ start();
 </script>
 <script>
 let installEvt=null;const ib=document.getElementById('install');
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;ib.hidden=false});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;ib.hidden=false;fit()});
 ib.onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch{}installEvt=null;ib.hidden=true};
 addEventListener('appinstalled',()=>ib.hidden=true);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
